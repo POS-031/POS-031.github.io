@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>POS 031 · Cero Tres Uno</title>
+<meta name="description" content="Punto de venta de 031 Cero Tres Uno, Misceláneo de Licores y Cafés.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="POS 031">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="seal">031</div>
+    <div class="titulo" id="hNombre">031 Cero Tres Uno</div>
+    <span class="sp"></span>
+    <button class="ghost" id="btnInstalar" hidden style="min-height:34px;padding:4px 10px;font-size:13px">Instalar app</button>
+    <div class="conex" id="conex"><i></i><span>Conectado</span></div>
+  </header>
+  <main id="main">
+    <section class="view" id="v-arranque"><p class="muted">Cargando…</p></section>
+    <section class="view" id="v-equipo"></section>
+    <section class="view" id="v-primer"></section>
+    <section class="view" id="v-login"></section>
+    <section class="view" id="v-vender"></section>
+    <section class="view" id="v-caja"></section>
+    <section class="view" id="v-domicilios"></section>
+    <section class="view" id="v-ventas"></section>
+    <section class="view" id="v-estadisticas"></section>
+    <section class="view" id="v-productos"></section>
+    <section class="view" id="v-inventario"></section>
+    <section class="view" id="v-personal"></section>
+    <section class="view" id="v-ajustes"></section>
+  </main>
+  <nav class="bottom" id="nav" hidden></nav>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgBody"></form></dialog>
+<div class="toast" id="toast"><span id="toastTxt"></span><button type="button" id="toastBtn" hidden></button></div>
+<div id="print"></div>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
