@@ -66,7 +66,7 @@ const APP = { yo: null, vista: null, lugar: null, catAct: 'Todos', cuentaFull: f
 const CFG_DEF = {
   nombre: '031 Cero Tres Uno', sub: 'Misceláneo de Licores y Cafés', dir: 'Mall La Fe', nit: '', prefijo: '031', mesas: 10, barra: true,
   servicio: 10, pie: 'Gracias por visitarnos · @031_cerotresuno', wa: '', mlTrago: 30, mlDoble: 60,
-  domicilios: { on: false, valor: 5000, rappiCom: 25 }, medios: ['Efectivo', 'Tarjeta débito', 'Tarjeta crédito', 'Código QR']
+  inventario: false, domicilios: { on: false, valor: 5000, rappiCom: 25 }, medios: ['Efectivo', 'Tarjeta débito', 'Tarjeta crédito', 'Código QR']
 };
 const cfg = () => Object.assign({}, CFG_DEF, DB.get('config', 'general') || {});
 const personal = () => (DB.get('config', 'personal') || {}).gente || [];
@@ -123,7 +123,7 @@ const SECCIONES = [
 ];
 function seccionPermitida(v) {
   if (v === 'domicilios') return cfg().domicilios.on && (puede('domicilios') || puede('misDomicilios'));
-  if (v === 'inventario') return puede('inventario') || puede('inventarioVer');
+  if (v === 'inventario') return cfg().inventario && (puede('inventario') || puede('inventarioVer'));
   const s = SECCIONES.find(x => x[0] === v); return s && puede(s[2]);
 }
 function pintarNav() {
@@ -143,7 +143,7 @@ function abrirMas() {
   abrir(`<div class="row"><div class="seal">031</div><div><b>${esc(yo.nombre)}</b><div class="muted" style="font-size:13px">${ROLES[yo.rol].n}${DB.usuarioNube ? ' · ' + esc(DB.usuarioNube) : ''}</div></div><span class="sp"></span><button type="button" data-x class="ghost">Cerrar</button></div>
     <div class="opts" style="margin-top:14px">${items.map(s => `<button type="button" data-v="${s[0]}"><b>${s[1]}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><button type="button" class="pri" data-salir style="flex:1">Cambiar de usuario</button></div>
-    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 1 · equipo ${DB.devId}</p>`, f => {
+    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 2 · equipo ${DB.devId}</p>`, f => {
     f.querySelector('[data-x]').onclick = cerrar;
     f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cerrar(); ir(b.dataset.v); });
     f.querySelector('[data-salir]').onclick = () => { cerrar(); salirUsuario(); };
@@ -317,8 +317,9 @@ function consumo(it) {
   if (p.tipo === 'unidad') return p.inv !== false ? [{ id: p.id, u: it.cant }] : [];
   return (p.receta || []).map(r => ({ id: r.id, ml: (r.ml || 0) * it.cant, u: (r.u || 0) * it.cant })).filter(x => { const q = prod(x.id); return q && q.inv !== false; });
 }
-function mover(items, signo) { items.forEach(it => consumo(it).forEach(x => { const d = {}; if (x.ml) d.stockMl = signo * x.ml; if (x.u) d.stock = signo * x.u; if (x.ml || x.u) DB.inc('productos', x.id, d); })); }
+function mover(items, signo) { if (!cfg().inventario) return; items.forEach(it => consumo(it).forEach(x => { const d = {}; if (x.ml) d.stockMl = signo * x.ml; if (x.u) d.stock = signo * x.u; if (x.ml || x.u) DB.inc('productos', x.id, d); })); }
 function quedan(p) { // para avisos "Quedan N" / "Agotado"
+  if (!cfg().inventario) return { v: 1, txt: '' };
   if (p.tipo === 'botella' && p.inv !== false) { const b = (p.stockMl || 0) / (p.ml || 750); return { v: b, txt: b <= 0 ? 'Agotado' : b < (p.min ?? 1) ? `Quedan ${b.toFixed(1).replace('.0', '')} bot` : '' }; }
   if (p.tipo === 'unidad' && p.inv !== false) { const u = p.stock || 0; return { v: u, txt: u <= 0 ? 'Agotado' : u < (p.min ?? 6) ? `Quedan ${u}` : '' }; }
   return { v: 1, txt: '' };
@@ -1054,6 +1055,7 @@ VISTAS.ajustes = function () {
       <label for="a3">NIT (vacío por ahora)</label><input id="a3" value="${esc(c.nit)}"><label for="a4">Prefijo del consecutivo</label><input id="a4" value="${esc(c.prefijo)}" maxlength="6"><label for="a5">Pie del comprobante</label><input id="a5" value="${esc(c.pie)}"></div>
     <div class="card"><b>Salón</b><label for="b1">Número de mesas</label><input id="b1" type="number" min="0" max="60" value="${c.mesas}"><label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="b2" ${c.barra ? 'checked' : ''}> Mostrar la Barra como lugar de venta</label>
       <label for="b3">Servicio voluntario (%)</label><input id="b3" type="number" min="0" max="30" value="${c.servicio}"><label for="b4">ml por trago</label><input id="b4" type="number" min="1" value="${c.mlTrago}"><label for="b5">ml por doble</label><input id="b5" type="number" min="1" value="${c.mlDoble}"></div>
+    <div class="card"><b>Inventario</b><label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="i1" ${c.inventario ? 'checked' : ''}> Usar inventario (descuenta al vender y avisa "Agotado")</label><p class="muted" style="font-size:13px">Apagado: se vende todo sin control de existencias.</p></div>
     <div class="card"><b>Administrador</b><label for="c1">WhatsApp del administrador (para enviar el cuadre)</label><input id="c1" inputmode="tel" value="${esc(c.wa)}" placeholder="3001234567"></div>
     <div class="card"><b>Domicilios</b><label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="d1" ${c.domicilios.on ? 'checked' : ''}> Activar domicilios</label>
       <label for="d2">Valor del domicilio por defecto</label><input id="d2" type="number" min="0" value="${c.domicilios.valor}"><label for="d3">Comisión de Rappi (%)</label><input id="d3" type="number" min="0" max="60" value="${c.domicilios.rappiCom}"></div>
@@ -1064,7 +1066,7 @@ VISTAS.ajustes = function () {
   $('#fAj').onsubmit = e => {
     e.preventDefault(); const g = s => $(s), n = s => num(g(s).value), antesDom = c.domicilios.on;
     DB.put('config', 'general', { ...c, nombre: g('#a1').value.trim() || '031', dir: g('#a2').value.trim(), nit: g('#a3').value.trim(), prefijo: g('#a4').value.trim() || '031', pie: g('#a5').value.trim(),
-      mesas: Math.max(0, Math.min(60, n('#b1') | 0)), barra: g('#b2').checked, servicio: n('#b3'), mlTrago: n('#b4') || 30, mlDoble: n('#b5') || 60, wa: g('#c1').value.trim(),
+      mesas: Math.max(0, Math.min(60, n('#b1') | 0)), barra: g('#b2').checked, servicio: n('#b3'), mlTrago: n('#b4') || 30, mlDoble: n('#b5') || 60, wa: g('#c1').value.trim(), inventario: g('#i1').checked,
       domicilios: { on: g('#d1').checked, valor: n('#d2'), rappiCom: n('#d3') } });
     if (antesDom !== g('#d1').checked) escucharSegunRol();
     toast('Ajustes guardados');
