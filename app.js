@@ -96,6 +96,9 @@ addEventListener('appinstalled', () => { $('#btnInstalar').hidden = true; });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.update();
+    // revisa si hay versión nueva cada minuto y al volver a la app: se actualiza sola
+    setInterval(() => reg.update().catch(() => {}), 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     const activar = w => { if (w && navigator.serviceWorker.controller) w.postMessage('activar'); };
     if (reg.waiting) activar(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed') activar(w); }); });
@@ -103,8 +106,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let recargando = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (recargando) return; recargando = true;
+    // no interrumpe un cobro o un formulario abierto: espera a que se cierre
     if (dlg.open) { toast('Hay una versión nueva. Se aplica al cerrar esta ventana.'); dlg.addEventListener('close', () => location.reload(), { once: true }); }
-    else location.reload();
+    else { toast('Actualizando a la versión nueva…'); setTimeout(() => location.reload(), 800); }
   });
 }
 
@@ -143,7 +147,7 @@ function abrirMas() {
   abrir(`<div class="row"><div class="seal">031</div><div><b>${esc(yo.nombre)}</b><div class="muted" style="font-size:13px">${ROLES[yo.rol].n}${DB.usuarioNube ? ' · ' + esc(DB.usuarioNube) : ''}</div></div><span class="sp"></span><button type="button" data-x class="ghost">Cerrar</button></div>
     <div class="opts" style="margin-top:14px">${items.map(s => `<button type="button" data-v="${s[0]}"><b>${s[1]}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><button type="button" class="pri" data-salir style="flex:1">Cambiar de usuario</button></div>
-    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 2 · equipo ${DB.devId}</p>`, f => {
+    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 3 · equipo ${DB.devId}</p>`, f => {
     f.querySelector('[data-x]').onclick = cerrar;
     f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cerrar(); ir(b.dataset.v); });
     f.querySelector('[data-salir]').onclick = () => { cerrar(); salirUsuario(); };
