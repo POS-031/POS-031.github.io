@@ -1,5 +1,5 @@
 // Service worker del POS 031: guarda la app para abrir sin internet y se actualiza solo.
-const VERSION = 'pos031-v3';
+const VERSION = 'pos031-v4';
 const ARCHIVOS = [
   './', './index.html', './app.js', './store.js', './styles.css', './manifest.webmanifest',
   './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js',

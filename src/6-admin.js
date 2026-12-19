@@ -99,7 +99,13 @@ async function importarProductos(e) {
   let data; try { data = JSON.parse(await f.text()); } catch (x) { return toast('Ese archivo no es un JSON válido'); }
   const lista = Array.isArray(data) ? data : data.productos; if (!Array.isArray(lista)) return toast('El archivo no tiene una lista de productos');
   const porNombre = new Map(productos().map(p => [p.nombre.toLowerCase(), p]));
-  confirmar(`Se importan ${lista.length} productos. Los que ya existen con el mismo nombre se actualizan (precios, costo, receta), sin tocar su inventario.`, () => {
+  abrir(`<h3>Importar ${lista.length} productos</h3><p class="muted">Puedes sumar estos productos a la carta actual (los que tengan el mismo nombre se actualizan), o reemplazar toda la carta: los productos que no estén en el archivo se borran. Las ventas pasadas no cambian.</p>
+    <div class="row" style="margin-top:14px"><button type="button" data-x>Cancelar</button><span class="sp"></span><button type="button" data-sumar>Sumar a la carta</button><button type="button" class="pri" data-reemplazar>Reemplazar toda la carta</button></div>`, f => {
+    f.querySelector('[data-x]').onclick = cerrar;
+    f.querySelector('[data-sumar]').onclick = () => { cerrar(); hacerImport(false); };
+    f.querySelector('[data-reemplazar]').onclick = () => { cerrar(); hacerImport(true); };
+  });
+  function hacerImport(reemplazar) {
     const ids = {}; // las recetas del archivo usan el nombre del ingrediente
     lista.forEach(x => { const ex = porNombre.get(String(x.nombre).toLowerCase()); ids[x.nombre] = ex ? ex.id : (x.id || uid()); });
     lista.forEach(x => {
@@ -110,8 +116,11 @@ async function importarProductos(e) {
       if (ex) { p.stockMl = ex.stockMl || 0; p.stock = ex.stock || 0; }
       DB.put('productos', id, p);
     });
-    toast(lista.length + ' productos importados');
-  }, 'Importar');
+    let borrados = 0;
+    if (reemplazar) { const quedan = new Set(Object.values(ids)); productos().forEach(p => { if (!quedan.has(p.id)) { DB.del('productos', p.id); borrados++; } }); }
+    APP.catAct = 'Todos';
+    toast(lista.length + ' productos importados' + (borrados ? ` · ${borrados} borrados` : ''));
+  }
 }
 function editarProducto(p0) {
   const nuevo = !p0;

@@ -1,5 +1,5 @@
 /* ================= vender ================= */
-const CATS = ['Whisky', 'Ron', 'Tequila', 'Mezcal', 'Gin', 'Vodka', 'Licores y aperitivos', 'Vermut', 'Vino y espumoso', 'Cerveza', 'Mezcladores', 'Cócteles', 'Café', 'Comida', 'Otros'];
+const CATS = ['Shots', 'Combos', 'Cócteles', 'Cervezas', 'Cervezas artesanales', 'Cerveza de barril', 'Aguardiente', 'Ron', 'Tequila', 'Mezcal', 'Whiskey americano', 'Whiskey irlandés', 'Whisky escocés', 'Single malt', 'Whisky japonés', 'Whisky indio', 'Whisky', 'Vodka', 'Gin', 'Vino', 'Vino y espumoso', 'Vermut', 'Otros licores', 'Licores y aperitivos', 'Flies', 'Bebidas sin alcohol', 'Mocteles sin alcohol', 'Mezcladores', 'Café', 'Comida', 'Otros'];
 const prod = id => DB.get('productos', id);
 const productos = () => DB.all('productos').sort((a, b) => (a.cat || '').localeCompare(b.cat || '') || a.nombre.localeCompare(b.nombre));
 
@@ -13,7 +13,8 @@ const cuentaDe = id => DB.get('cuentas', id);
 function nombreLugar(id) { const c = cuentaDe(id); if (c && c.nombre) return c.nombre; const f = lugaresFijos().find(x => x.id === id); return f ? f.nombre : id; }
 
 function presentaciones(p) {
-  if (p.tipo === 'botella') { const o = [['trago', 'Trago', p.precios.trago], ['doble', 'Doble', p.precios.doble]]; if (p.precios.media) o.push(['media', 'Media', p.precios.media]); o.push(['botella', 'Botella', p.precios.botella]); return o; }
+  if (p.tipo === 'botella') { const o = [['trago', 'Trago', p.precios.trago], ['doble', 'Doble', p.precios.doble]]; if (p.precios.media) o.push(['media', 'Media', p.precios.media]); o.push(['botella', 'Botella', p.precios.botella]);
+    const conPrecio = o.filter(x => x[2]); return conPrecio.length ? conPrecio : o; } // solo muestra lo que tiene precio
   return [['unidad', '', p.precios.unidad]];
 }
 function mlDe(p, pres) { const c = cfg(); return { trago: c.mlTrago, doble: c.mlDoble, media: p.ml / 2, botella: p.ml }[pres] || 0; }
@@ -98,7 +99,7 @@ function pintarVenta(v) {
       <input id="busca" placeholder="Buscar producto…" value="${esc(APP.busca || '')}" autocomplete="off" ${at ? '' : 'disabled'}>
       <div class="cats">${cats.map(k => `<button class="${k === APP.catAct ? 'on' : ''}" data-c="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <div class="prods">${lista.map(p => { const qd = quedan(p), pr = presentaciones(p), base = p.tipo === 'botella' ? (p.precios.trago || p.precios.botella) : p.precios.unidad;
-        return `<button class="prod ${qd.v <= 0 ? 'agotado' : ''}" data-p="${p.id}" ${at ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<b>${esc(p.nombre)}</b><span class="muted">${p.tipo === 'botella' ? (p.precios.trago ? 'Trago ' + fmt(p.precios.trago) + ' · ' : '') + 'Bot ' + fmt(p.precios.botella) : base ? fmt(base) : '<span class="pill warn">sin precio</span>'}</span>${qd.txt ? `<span class="pill ${qd.v <= 0 ? 'bad' : 'warn'}">${qd.txt}</span>` : ''}</button>`; }).join('') || '<p class="muted">No hay productos. ' + (esAdmin() ? 'Impórtalos en Productos.' : '') + '</p>'}</div>
+        return `<button class="prod ${qd.v <= 0 ? 'agotado' : ''}" data-p="${p.id}" ${at ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<b>${esc(p.nombre)}</b><span class="muted">${p.tipo === 'botella' ? [p.precios.trago ? 'Trago ' + fmt(p.precios.trago) : '', p.precios.botella ? 'Bot ' + fmt(p.precios.botella) : ''].filter(Boolean).join(' · ') || '<span class="pill warn">sin precio</span>' : base ? fmt(base) : '<span class="pill warn">sin precio</span>'}</span>${qd.txt ? `<span class="pill ${qd.v <= 0 ? 'bad' : 'warn'}">${qd.txt}</span>` : ''}</button>`; }).join('') || '<p class="muted">No hay productos. ' + (esAdmin() ? 'Impórtalos en Productos.' : '') + '</p>'}</div>
     </div>
     <div class="card cuentaPanel ${APP.cuentaFull ? 'full' : ''}" id="cuentaPanel">${panelCuenta(c, t)}</div></div>
     <button class="verCuenta" data-ver>Ver cuenta · ${esc(nombreLugar(APP.lugar))} · ${t.n} productos <span class="money">${fmt(t.total)}</span></button>`;

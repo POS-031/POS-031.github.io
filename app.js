@@ -147,7 +147,7 @@ function abrirMas() {
   abrir(`<div class="row"><div class="seal">031</div><div><b>${esc(yo.nombre)}</b><div class="muted" style="font-size:13px">${ROLES[yo.rol].n}${DB.usuarioNube ? ' · ' + esc(DB.usuarioNube) : ''}</div></div><span class="sp"></span><button type="button" data-x class="ghost">Cerrar</button></div>
     <div class="opts" style="margin-top:14px">${items.map(s => `<button type="button" data-v="${s[0]}"><b>${s[1]}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><button type="button" class="pri" data-salir style="flex:1">Cambiar de usuario</button></div>
-    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 3 · equipo ${DB.devId}</p>`, f => {
+    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 4 · equipo ${DB.devId}</p>`, f => {
     f.querySelector('[data-x]').onclick = cerrar;
     f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cerrar(); ir(b.dataset.v); });
     f.querySelector('[data-salir]').onclick = () => { cerrar(); salirUsuario(); };
@@ -291,7 +291,7 @@ function escucharSegunRol() {
 // a medianoche se cambia la ventana de ventas del día
 setInterval(() => { if (APP.dia !== hoy()) { APP.dia = hoy(); if (APP.yo) escucharSegunRol(); } }, 60000); APP.dia = hoy();
 /* ================= vender ================= */
-const CATS = ['Whisky', 'Ron', 'Tequila', 'Mezcal', 'Gin', 'Vodka', 'Licores y aperitivos', 'Vermut', 'Vino y espumoso', 'Cerveza', 'Mezcladores', 'Cócteles', 'Café', 'Comida', 'Otros'];
+const CATS = ['Shots', 'Combos', 'Cócteles', 'Cervezas', 'Cervezas artesanales', 'Cerveza de barril', 'Aguardiente', 'Ron', 'Tequila', 'Mezcal', 'Whiskey americano', 'Whiskey irlandés', 'Whisky escocés', 'Single malt', 'Whisky japonés', 'Whisky indio', 'Whisky', 'Vodka', 'Gin', 'Vino', 'Vino y espumoso', 'Vermut', 'Otros licores', 'Licores y aperitivos', 'Flies', 'Bebidas sin alcohol', 'Mocteles sin alcohol', 'Mezcladores', 'Café', 'Comida', 'Otros'];
 const prod = id => DB.get('productos', id);
 const productos = () => DB.all('productos').sort((a, b) => (a.cat || '').localeCompare(b.cat || '') || a.nombre.localeCompare(b.nombre));
 
@@ -305,7 +305,8 @@ const cuentaDe = id => DB.get('cuentas', id);
 function nombreLugar(id) { const c = cuentaDe(id); if (c && c.nombre) return c.nombre; const f = lugaresFijos().find(x => x.id === id); return f ? f.nombre : id; }
 
 function presentaciones(p) {
-  if (p.tipo === 'botella') { const o = [['trago', 'Trago', p.precios.trago], ['doble', 'Doble', p.precios.doble]]; if (p.precios.media) o.push(['media', 'Media', p.precios.media]); o.push(['botella', 'Botella', p.precios.botella]); return o; }
+  if (p.tipo === 'botella') { const o = [['trago', 'Trago', p.precios.trago], ['doble', 'Doble', p.precios.doble]]; if (p.precios.media) o.push(['media', 'Media', p.precios.media]); o.push(['botella', 'Botella', p.precios.botella]);
+    const conPrecio = o.filter(x => x[2]); return conPrecio.length ? conPrecio : o; } // solo muestra lo que tiene precio
   return [['unidad', '', p.precios.unidad]];
 }
 function mlDe(p, pres) { const c = cfg(); return { trago: c.mlTrago, doble: c.mlDoble, media: p.ml / 2, botella: p.ml }[pres] || 0; }
@@ -390,7 +391,7 @@ function pintarVenta(v) {
       <input id="busca" placeholder="Buscar producto…" value="${esc(APP.busca || '')}" autocomplete="off" ${at ? '' : 'disabled'}>
       <div class="cats">${cats.map(k => `<button class="${k === APP.catAct ? 'on' : ''}" data-c="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <div class="prods">${lista.map(p => { const qd = quedan(p), pr = presentaciones(p), base = p.tipo === 'botella' ? (p.precios.trago || p.precios.botella) : p.precios.unidad;
-        return `<button class="prod ${qd.v <= 0 ? 'agotado' : ''}" data-p="${p.id}" ${at ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<b>${esc(p.nombre)}</b><span class="muted">${p.tipo === 'botella' ? (p.precios.trago ? 'Trago ' + fmt(p.precios.trago) + ' · ' : '') + 'Bot ' + fmt(p.precios.botella) : base ? fmt(base) : '<span class="pill warn">sin precio</span>'}</span>${qd.txt ? `<span class="pill ${qd.v <= 0 ? 'bad' : 'warn'}">${qd.txt}</span>` : ''}</button>`; }).join('') || '<p class="muted">No hay productos. ' + (esAdmin() ? 'Impórtalos en Productos.' : '') + '</p>'}</div>
+        return `<button class="prod ${qd.v <= 0 ? 'agotado' : ''}" data-p="${p.id}" ${at ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<b>${esc(p.nombre)}</b><span class="muted">${p.tipo === 'botella' ? [p.precios.trago ? 'Trago ' + fmt(p.precios.trago) : '', p.precios.botella ? 'Bot ' + fmt(p.precios.botella) : ''].filter(Boolean).join(' · ') || '<span class="pill warn">sin precio</span>' : base ? fmt(base) : '<span class="pill warn">sin precio</span>'}</span>${qd.txt ? `<span class="pill ${qd.v <= 0 ? 'bad' : 'warn'}">${qd.txt}</span>` : ''}</button>`; }).join('') || '<p class="muted">No hay productos. ' + (esAdmin() ? 'Impórtalos en Productos.' : '') + '</p>'}</div>
     </div>
     <div class="card cuentaPanel ${APP.cuentaFull ? 'full' : ''}" id="cuentaPanel">${panelCuenta(c, t)}</div></div>
     <button class="verCuenta" data-ver>Ver cuenta · ${esc(nombreLugar(APP.lugar))} · ${t.n} productos <span class="money">${fmt(t.total)}</span></button>`;
@@ -924,7 +925,13 @@ async function importarProductos(e) {
   let data; try { data = JSON.parse(await f.text()); } catch (x) { return toast('Ese archivo no es un JSON válido'); }
   const lista = Array.isArray(data) ? data : data.productos; if (!Array.isArray(lista)) return toast('El archivo no tiene una lista de productos');
   const porNombre = new Map(productos().map(p => [p.nombre.toLowerCase(), p]));
-  confirmar(`Se importan ${lista.length} productos. Los que ya existen con el mismo nombre se actualizan (precios, costo, receta), sin tocar su inventario.`, () => {
+  abrir(`<h3>Importar ${lista.length} productos</h3><p class="muted">Puedes sumar estos productos a la carta actual (los que tengan el mismo nombre se actualizan), o reemplazar toda la carta: los productos que no estén en el archivo se borran. Las ventas pasadas no cambian.</p>
+    <div class="row" style="margin-top:14px"><button type="button" data-x>Cancelar</button><span class="sp"></span><button type="button" data-sumar>Sumar a la carta</button><button type="button" class="pri" data-reemplazar>Reemplazar toda la carta</button></div>`, f => {
+    f.querySelector('[data-x]').onclick = cerrar;
+    f.querySelector('[data-sumar]').onclick = () => { cerrar(); hacerImport(false); };
+    f.querySelector('[data-reemplazar]').onclick = () => { cerrar(); hacerImport(true); };
+  });
+  function hacerImport(reemplazar) {
     const ids = {}; // las recetas del archivo usan el nombre del ingrediente
     lista.forEach(x => { const ex = porNombre.get(String(x.nombre).toLowerCase()); ids[x.nombre] = ex ? ex.id : (x.id || uid()); });
     lista.forEach(x => {
@@ -935,8 +942,11 @@ async function importarProductos(e) {
       if (ex) { p.stockMl = ex.stockMl || 0; p.stock = ex.stock || 0; }
       DB.put('productos', id, p);
     });
-    toast(lista.length + ' productos importados');
-  }, 'Importar');
+    let borrados = 0;
+    if (reemplazar) { const quedan = new Set(Object.values(ids)); productos().forEach(p => { if (!quedan.has(p.id)) { DB.del('productos', p.id); borrados++; } }); }
+    APP.catAct = 'Todos';
+    toast(lista.length + ' productos importados' + (borrados ? ` · ${borrados} borrados` : ''));
+  }
 }
 function editarProducto(p0) {
   const nuevo = !p0;
