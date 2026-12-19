@@ -147,7 +147,7 @@ function abrirMas() {
   abrir(`<div class="row"><div class="seal">031</div><div><b>${esc(yo.nombre)}</b><div class="muted" style="font-size:13px">${ROLES[yo.rol].n}${DB.usuarioNube ? ' · ' + esc(DB.usuarioNube) : ''}</div></div><span class="sp"></span><button type="button" data-x class="ghost">Cerrar</button></div>
     <div class="opts" style="margin-top:14px">${items.map(s => `<button type="button" data-v="${s[0]}"><b>${s[1]}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><button type="button" class="pri" data-salir style="flex:1">Cambiar de usuario</button></div>
-    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 4 · equipo ${DB.devId}</p>`, f => {
+    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 5 · equipo ${DB.devId}</p>`, f => {
     f.querySelector('[data-x]').onclick = cerrar;
     f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cerrar(); ir(b.dataset.v); });
     f.querySelector('[data-salir]').onclick = () => { cerrar(); salirUsuario(); };

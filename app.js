@@ -147,7 +147,7 @@ function abrirMas() {
   abrir(`<div class="row"><div class="seal">031</div><div><b>${esc(yo.nombre)}</b><div class="muted" style="font-size:13px">${ROLES[yo.rol].n}${DB.usuarioNube ? ' · ' + esc(DB.usuarioNube) : ''}</div></div><span class="sp"></span><button type="button" data-x class="ghost">Cerrar</button></div>
     <div class="opts" style="margin-top:14px">${items.map(s => `<button type="button" data-v="${s[0]}"><b>${s[1]}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><button type="button" class="pri" data-salir style="flex:1">Cambiar de usuario</button></div>
-    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 4 · equipo ${DB.devId}</p>`, f => {
+    <p class="muted" style="font-size:12px;margin-bottom:0">${esc(c.nombre)} · versión 5 · equipo ${DB.devId}</p>`, f => {
     f.querySelector('[data-x]').onclick = cerrar;
     f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cerrar(); ir(b.dataset.v); });
     f.querySelector('[data-salir]').onclick = () => { cerrar(); salirUsuario(); };
@@ -290,6 +290,54 @@ function escucharSegunRol() {
 }
 // a medianoche se cambia la ventana de ventas del día
 setInterval(() => { if (APP.dia !== hoy()) { APP.dia = hoy(); if (APP.yo) escucharSegunRol(); } }, 60000); APP.dia = hoy();
+/* ================= íconos de producto (cuando no tienen foto) ================= */
+const ESTILO = {
+  'Whisky': { c: '#c8862e', f: 'cuadrada' }, 'Ron': { c: '#8a4a1f', f: 'redonda' }, 'Tequila': { c: '#e9dfc4', f: 'alta' },
+  'Mezcal': { c: '#b9c4a0', f: 'chata' }, 'Gin': { c: '#5f9b86', f: 'cuadrada' }, 'Vodka': { c: '#dfe6ea', f: 'alta' },
+  'Aguardiente': { c: '#d94a3a', f: 'redonda' }, 'Vino': { c: '#7b1f33', f: 'vino' }, 'Licor': { c: '#6d3b8e', f: 'redonda' },
+  'Cerveza': { c: '#e0a72a', f: 'cerveza' }, 'Cóctel': { c: '#e05a7a', f: 'coctel' }, 'Shot': { c: '#f2c230', f: 'shot' },
+  'Sin alcohol': { c: '#4fb0c6', f: 'vaso' }
+};
+function grupo(cat) {
+  if (/whisk|single malt/i.test(cat)) return 'Whisky';
+  if (/ron/i.test(cat)) return 'Ron'; if (/tequila/i.test(cat)) return 'Tequila'; if (/mezcal|flies/i.test(cat)) return 'Mezcal';
+  if (/gin/i.test(cat)) return 'Gin'; if (/vodka/i.test(cat)) return 'Vodka'; if (/aguardiente/i.test(cat)) return 'Aguardiente';
+  if (/vino|vermut/i.test(cat)) return 'Vino'; if (/cerve|combo/i.test(cat)) return 'Cerveza'; if (/cóctel|coctel/i.test(cat)) return 'Cóctel';
+  if (/shot/i.test(cat)) return 'Shot'; if (/sin alcohol|mocteles|bebidas/i.test(cat)) return 'Sin alcohol'; return 'Licor';
+}
+function botella(f, c) {
+  const vid = `fill="${c}" stroke="#0b0b0b" stroke-width="3"`;
+  switch (f) {
+    case 'cuadrada': return `<rect x="70" y="18" width="20" height="22" rx="3" fill="#222"/><path d="M60 40h40v10l8 8v92a8 8 0 0 1-8 8H60a8 8 0 0 1-8-8V58l8-8z" ${vid}/><rect x="56" y="88" width="48" height="36" rx="3" fill="#f1eee8"/>`;
+    case 'alta': return `<rect x="72" y="10" width="16" height="22" rx="3" fill="#222"/><path d="M74 32h12v18c10 6 14 12 14 22v78a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8V72c0-10 4-16 14-22z" ${vid}/><rect x="62" y="92" width="36" height="34" rx="3" fill="#f1eee8"/>`;
+    case 'chata': return `<rect x="70" y="30" width="20" height="18" rx="3" fill="#222"/><path d="M66 48h28v8c16 6 22 16 22 30v62a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8V86c0-14 6-24 22-30z" ${vid}/><rect x="52" y="96" width="56" height="34" rx="3" fill="#f1eee8"/>`;
+    case 'vino': return `<rect x="73" y="8" width="14" height="26" rx="3" fill="#222"/><path d="M74 34h12v26c12 6 16 14 16 26v64a8 8 0 0 1-8 8H66a8 8 0 0 1-8-8V86c0-12 4-20 16-26z" ${vid}/><rect x="60" y="100" width="40" height="30" rx="3" fill="#f1eee8"/>`;
+    case 'cerveza': return `<path d="M50 40h52v110a8 8 0 0 1-8 8H58a8 8 0 0 1-8-8z" ${vid}/><path d="M102 60h12a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10h-12" fill="none" stroke="#0b0b0b" stroke-width="6"/><path d="M48 40c0-14 10-18 18-12 6-10 22-10 26 0 8-4 16 2 12 12z" fill="#f7f3ea" stroke="#0b0b0b" stroke-width="3"/>`;
+    case 'coctel': return `<path d="M40 40h80L84 90v52h20v10H56v-10h20V90z" fill="none" stroke="#f1eee8" stroke-width="4"/><path d="M48 46h64L80 82z" fill="${c}"/><circle cx="108" cy="40" r="10" fill="#f2c230" stroke="#0b0b0b" stroke-width="2"/>`;
+    case 'shot': return `<path d="M56 70h48l-6 78H62z" fill="${c}" stroke="#0b0b0b" stroke-width="3"/><path d="M56 70h48l-2 20H58z" fill="#f7f3ea"/>`;
+    case 'vaso': return `<path d="M52 44h56l-8 106H60z" fill="${c}" opacity=".85" stroke="#0b0b0b" stroke-width="3"/><path d="M92 20l-10 60" stroke="#f1eee8" stroke-width="5"/>`;
+    default: return `<rect x="70" y="24" width="20" height="18" rx="3" fill="#222"/><ellipse cx="80" cy="104" rx="36" ry="52" ${vid}/><rect x="56" y="94" width="48" height="30" rx="3" fill="#f1eee8"/>`;
+  }
+}
+const escX = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function iconoProducto(p) {
+  const g = grupo(p.cat || ''), e = ESTILO[g];
+  const corto = (p.nombre || '').replace(/\(.*?\)/g, '').trim();
+  const palabras = corto.split(' '); let l1 = '', l2 = '';
+  for (const w of palabras) { if ((l1 + ' ' + w).trim().length <= 11 && !l2) l1 = (l1 + ' ' + w).trim(); else l2 = (l2 + ' ' + w).trim(); }
+  if (l2.length > 12) l2 = l2.slice(0, 11) + '…';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#151515"/><rect x="0" y="0" width="160" height="200" fill="${e.c}" opacity=".16"/>
+  <g transform="translate(0,16)">${botella(e.f, e.c)}</g>
+  <text x="176" y="${l2 ? 86 : 100}" fill="#f1eee8" font-family="Playfair Display, Georgia, serif" font-weight="800" font-size="22">${escX(l1)}</text>
+  ${l2 ? `<text x="176" y="116" fill="#f1eee8" font-family="Playfair Display, Georgia, serif" font-weight="800" font-size="22">${escX(l2)}</text>` : ''}
+  <text x="176" y="${l2 ? 146 : 130}" fill="${e.c}" font-family="Inter, sans-serif" font-weight="700" font-size="13" letter-spacing="1">${escX(g.toUpperCase())}</text>
+  <text x="300" y="186" text-anchor="end" fill="#555" font-family="Playfair Display, Georgia, serif" font-weight="800" font-size="14">031</text></svg>`;
+}
+
+
+const cacheIcono = new Map();
+function imagenDe(p) { if (p.foto) return p.foto; const k = p.nombre + '|' + p.cat; if (!cacheIcono.has(k)) cacheIcono.set(k, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconoProducto(p))); return cacheIcono.get(k); }
+
 /* ================= vender ================= */
 const CATS = ['Shots', 'Combos', 'Cócteles', 'Cervezas', 'Cervezas artesanales', 'Cerveza de barril', 'Aguardiente', 'Ron', 'Tequila', 'Mezcal', 'Whiskey americano', 'Whiskey irlandés', 'Whisky escocés', 'Single malt', 'Whisky japonés', 'Whisky indio', 'Whisky', 'Vodka', 'Gin', 'Vino', 'Vino y espumoso', 'Vermut', 'Otros licores', 'Licores y aperitivos', 'Flies', 'Bebidas sin alcohol', 'Mocteles sin alcohol', 'Mezcladores', 'Café', 'Comida', 'Otros'];
 const prod = id => DB.get('productos', id);
@@ -391,7 +439,7 @@ function pintarVenta(v) {
       <input id="busca" placeholder="Buscar producto…" value="${esc(APP.busca || '')}" autocomplete="off" ${at ? '' : 'disabled'}>
       <div class="cats">${cats.map(k => `<button class="${k === APP.catAct ? 'on' : ''}" data-c="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <div class="prods">${lista.map(p => { const qd = quedan(p), pr = presentaciones(p), base = p.tipo === 'botella' ? (p.precios.trago || p.precios.botella) : p.precios.unidad;
-        return `<button class="prod ${qd.v <= 0 ? 'agotado' : ''}" data-p="${p.id}" ${at ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<b>${esc(p.nombre)}</b><span class="muted">${p.tipo === 'botella' ? [p.precios.trago ? 'Trago ' + fmt(p.precios.trago) : '', p.precios.botella ? 'Bot ' + fmt(p.precios.botella) : ''].filter(Boolean).join(' · ') || '<span class="pill warn">sin precio</span>' : base ? fmt(base) : '<span class="pill warn">sin precio</span>'}</span>${qd.txt ? `<span class="pill ${qd.v <= 0 ? 'bad' : 'warn'}">${qd.txt}</span>` : ''}</button>`; }).join('') || '<p class="muted">No hay productos. ' + (esAdmin() ? 'Impórtalos en Productos.' : '') + '</p>'}</div>
+        return `<button class="prod ${qd.v <= 0 ? 'agotado' : ''}" data-p="${p.id}" ${at ? '' : 'disabled'}><img src="${esc(imagenDe(p))}" alt="" loading="lazy"><b>${esc(p.nombre)}</b><span class="muted">${p.tipo === 'botella' ? [p.precios.trago ? 'Trago ' + fmt(p.precios.trago) : '', p.precios.botella ? 'Bot ' + fmt(p.precios.botella) : ''].filter(Boolean).join(' · ') || '<span class="pill warn">sin precio</span>' : base ? fmt(base) : '<span class="pill warn">sin precio</span>'}</span>${qd.txt ? `<span class="pill ${qd.v <= 0 ? 'bad' : 'warn'}">${qd.txt}</span>` : ''}</button>`; }).join('') || '<p class="muted">No hay productos. ' + (esAdmin() ? 'Impórtalos en Productos.' : '') + '</p>'}</div>
     </div>
     <div class="card cuentaPanel ${APP.cuentaFull ? 'full' : ''}" id="cuentaPanel">${panelCuenta(c, t)}</div></div>
     <button class="verCuenta" data-ver>Ver cuenta · ${esc(nombreLugar(APP.lugar))} · ${t.n} productos <span class="money">${fmt(t.total)}</span></button>`;
